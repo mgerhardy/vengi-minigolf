@@ -1,0 +1,3 @@
+[submodule "vengi"]
+	path = vengi
+	url = https://github.com/vengi-voxel/vengi.git
