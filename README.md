@@ -1,6 +1,9 @@
 # Clover Green
 
-[Play in the browser](https://vengi-voxel.de/scenes/vengi-scenegame.html?scene=clover-green.vengi)
+[Play in the browser](https://vengi-voxel.de/minigolf/play/)
+
+Use `make deploy-web` to publish the complete browser site under a dedicated
+`DEPLOY_DIR`. Keep the Discord Activity in its own directory.
 
 Clone with `--recurse-submodules` or run `git submodule update --init --recursive`.
 Run `make run` to build the pinned vengi player and start a game.
