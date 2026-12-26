@@ -734,16 +734,19 @@ end
 
 local function aim(player, position, ready, dt)
 	local buttons = g_input.MOUSE
-	local screen, world = pointerOnPlane(position.y)
-	if not ready or not screen or g_input.mousePressed(buttons.RIGHT) then
+	if not ready or g_input.mousePressed(buttons.RIGHT) then
 		drag = nil
 		return nil, 0
 	end
-	if g_input.mousePressed(buttons.LEFT) then
-		drag = { screen = screen, world = world, phase = 0 }
-	end
-	if not drag then
+	local start = g_input.mousePressed(buttons.LEFT)
+	if not start and not drag then return nil, 0 end
+	local screen, world = pointerOnPlane(position.y)
+	if not screen then
+		drag = nil
 		return nil, 0
+	end
+	if start then
+		drag = { screen = screen, world = world, phase = 0 }
 	end
 
 	local dx, dz = drag.world.x - world.x, drag.world.z - world.z
