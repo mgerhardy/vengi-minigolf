@@ -1862,13 +1862,21 @@ end
 
 local function drawPauseMenu(width, height)
 	local panelWidth = math.min(320, width)
-	local panelHeight = math.min(230, height)
+	local panelHeight = math.min(250, height)
 	local buttonWidth = math.max(1, panelWidth - 38)
 	beginPanel(networkMode == "offline" and "PAUSED" or "ROUND MENU",
 		(width - panelWidth) / 2, (height - panelHeight) / 2, panelWidth, panelHeight, 22)
 	if g_ui.button("golf-resume-play", "Resume game", buttonWidth, 38) then
 		paused = false
-	elseif g_ui.button("golf-end-round", "End round", buttonWidth, 38) then
+	end
+	if g_var and g_var.exists and g_var.exists("cl_shadowcascades") and g_var.exists("cl_shadowmap") then
+		local quality = g_var.bool("cl_shadowmap") and g_var.int("cl_shadowcascades") or 1
+		if g_ui.button("golf-shadows", "Shadows: " .. ({"Off", "Low", "Medium", "High"})[quality], buttonWidth, 38) then
+			g_var.setBool("cl_shadowmap", quality ~= 4)
+			if quality ~= 4 then g_var.setInt("cl_shadowcascades", quality + 1) end
+		end
+	end
+	if g_ui.button("golf-end-round", "End round", buttonWidth, 38) then
 		returnToMainMenu()
 	elseif g_ui.button("golf-quit-round", "Quit", buttonWidth, 38) then
 		g_ui.leaveGame()

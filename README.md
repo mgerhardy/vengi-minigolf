@@ -12,6 +12,7 @@ your PATH when available, otherwise it builds the converter from the submodule.
 
 Choose **Quick round**, select the holes and drag back to shoot. Press
 **1**, **2** or **3** to switch clubs. Use **WASD** to move the camera.
+Press **Esc** during a round to change shadow quality in the pause menu.
 
 ## How it works
 
