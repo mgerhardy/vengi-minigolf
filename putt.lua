@@ -1865,12 +1865,25 @@ end
 
 local function drawPauseMenu(width, height)
 	local panelWidth = math.min(320, width)
-	local panelHeight = math.min(250, height)
+	local panelHeight = math.min(332, height)
 	local buttonWidth = math.max(1, panelWidth - 38)
 	beginPanel(networkMode == "offline" and "PAUSED" or "ROUND MENU",
 		(width - panelWidth) / 2, (height - panelHeight) / 2, panelWidth, panelHeight, 22)
 	if g_ui.button("golf-resume-play", "Resume game", buttonWidth, 38) then
 		paused = false
+	end
+	if g_var and g_var.exists and g_var.exists("cl_quality") then
+		local mode = g_var.str("cl_quality")
+		local title = ({auto="Auto", high="High", medium="Medium", low="Low"})[mode]
+		if g_ui.button("golf-quality", "Quality: " .. title, buttonWidth, 38) then
+			g_var.setStr("cl_quality", ({auto="high", high="medium", medium="low", low="auto"})[mode])
+		end
+	end
+	if g_var and g_var.exists and g_var.exists("r_raycast") then
+		local rays = g_var.bool("r_raycast")
+		if g_ui.checkbox("golf-raycast", "Voxel ray casting", rays) ~= rays then
+			g_var.setBool("r_raycast", not rays)
+		end
 	end
 	if g_var and g_var.exists and g_var.exists("cl_shadowcascades") and g_var.exists("cl_shadowmap") then
 		local quality = g_var.bool("cl_shadowmap") and g_var.int("cl_shadowcascades") or 1
