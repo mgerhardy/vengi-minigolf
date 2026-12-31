@@ -716,7 +716,11 @@ function M.buildShared(count, slingLength)
 		whirlwind = { "ruby", ".#######.", "##.....##", ".#######.", "......##.", ".######..", ".....#...", "..###....", "..#......", "...##...." },
 		slow = { "denim", ".#######.", "..#...#..", "..#####..", "...###...", "....#....", "...#.#...", "..#...#..", "..#####..", ".#######." },
 	}
-	for key, token in pairs(tokens) do
+	local keys = {}
+	for key in pairs(tokens) do keys[#keys + 1] = key end
+	table.sort(keys)
+	for _, key in ipairs(keys) do
+		local token = tokens[key]
 		create("Golf Token "..key,0,false,7,2,7,function(b)
 			for z=-7,7 do
 				local w = math.abs(z) <= 5 and 7 or 5

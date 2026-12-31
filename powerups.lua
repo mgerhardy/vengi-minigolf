@@ -1,3 +1,6 @@
+-- Mark catalog text for gettext without changing generator identifiers.
+local function N_(s) return s end
+
 local M = {
 	capacity = 3,
 	maxBumpers = 12,
@@ -7,32 +10,32 @@ local M = {
 	pickupDepth = 6,
 	pickupVoxelScale = 0.1,
 	items = {
-		{ key = "boost", label = "Overdrive", duration = 8, multiplier = 1.4,
-			help = "Hit 40% harder for 8 seconds." },
-		{ key = "water", label = "Water Brake", target = "opponent",
-			help = "Choose a player. Water slows\ntheir next shot as it rolls." },
-		{ key = "tailwind", label = "Tailwind", target = "direction", course = true, duration = 18, strength = 4.5,
-			help = "Aim the wind. It lasts 18 seconds.\nThis counts as your stroke." },
-		{ key = "teleport", label = "Teleport", target = "ground", range = 21,
-			help = "Move up to 21 units on the green\nor directly into the cup." },
-		{ key = "bumper", label = "Place Bumper", target = "ground", course = true,
-			help = "Place anywhere on open turf.\nRepels balls for three hits." },
-		{ key = "ice", label = "Ice Field", course = true, friction = 0.1,
-			help = "Snow freezes the turf. All balls\nslide farther. Replaces sand." },
-		{ key = "focus", label = "Steady Aim",
-			help = "Stop the aim from swaying\nfor your next shot." },
-		{ key = "scramble", label = "Split Aim", target = "opponent",
-			help = "Choose a player. Their next shot\ntakes one of three random paths." },
-		{ key = "wild", label = "Wild Aim", target = "opponent",
-			help = "Make a player's aim swing widely\non their next shot." },
-		{ key = "slow", label = "Slow", target = "opponent", multiplier = 0.6,
-			help = "Cut a player's launch speed by 40%\non their next shot." },
-		{ key = "whirlwind", label = "Whirlwind", target = "ground", course = true, duration = 20, speed = 5, radius = 4.5,
-			help = "Place a tornado for 20 seconds.\nIt sweeps away even resting balls." },
-		{ key = "slingshot", label = "Slingshot", target = "ground", course = true,
-			help = "Drag to rotate, release to place.\nThe rubber rail lasts three hits." },
-		{ key = "sandstorm", label = "Sandstorm", course = true,
-			help = "Cover the turf in sand. All balls\nslow down. Replaces ice." },
+		{ key = "boost", label = N_("Overdrive"), duration = 8, multiplier = 1.4,
+			help = N_("Hit 40% harder for 8 seconds.") },
+		{ key = "water", label = N_("Water Brake"), target = "opponent",
+			help = N_("Choose a player. Water slows\ntheir next shot as it rolls.") },
+		{ key = "tailwind", label = N_("Tailwind"), target = "direction", course = true, duration = 18, strength = 4.5,
+			help = N_("Aim the wind. It lasts 18 seconds.\nThis counts as your stroke.") },
+		{ key = "teleport", label = N_("Teleport"), target = "ground", range = 21,
+			help = N_("Move up to 21 units on the green\nor directly into the cup.") },
+		{ key = "bumper", label = N_("Place Bumper"), target = "ground", course = true,
+			help = N_("Place anywhere on open turf.\nRepels balls for three hits.") },
+		{ key = "ice", label = N_("Ice Field"), course = true, friction = 0.1,
+			help = N_("Snow freezes the turf. All balls\nslide farther. Replaces sand.") },
+		{ key = "focus", label = N_("Steady Aim"),
+			help = N_("Stop the aim from swaying\nfor your next shot.") },
+		{ key = "scramble", label = N_("Split Aim"), target = "opponent",
+			help = N_("Choose a player. Their next shot\ntakes one of three random paths.") },
+		{ key = "wild", label = N_("Wild Aim"), target = "opponent",
+			help = N_("Make a player's aim swing widely\non their next shot.") },
+		{ key = "slow", label = N_("Slow"), target = "opponent", multiplier = 0.6,
+			help = N_("Cut a player's launch speed by 40%\non their next shot.") },
+		{ key = "whirlwind", label = N_("Whirlwind"), target = "ground", course = true, duration = 20, speed = 5, radius = 4.5,
+			help = N_("Place a tornado for 20 seconds.\nIt sweeps away even resting balls.") },
+		{ key = "slingshot", label = N_("Slingshot"), target = "ground", course = true,
+			help = N_("Drag to rotate, release to place.\nThe rubber rail lasts three hits.") },
+		{ key = "sandstorm", label = N_("Sandstorm"), course = true,
+			help = N_("Cover the turf in sand. All balls\nslow down. Replaces ice.") },
 	},
 }
 
@@ -40,7 +43,6 @@ M.itemIds = {}
 M.aim = { normal = 0, focus = 1, split = 2 }
 for i, item in ipairs(M.items) do
 	M.itemIds[item.key] = i
-	item.tooltip = item.label .. "\n" .. item.help
 end
 
 function M.pickupName(hole, slot)

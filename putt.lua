@@ -1,3 +1,8 @@
+local german
+local function tr(message)
+	return german and g_i18n.translate(message) or message
+end
+
 local pullDeadZone, maxPull = 6, 120
 local aimCycle = 2 * math.pi
 local restSpeed = 0.25
@@ -11,7 +16,7 @@ local clubs = {
 	{ name = "Wedge", speed = 32, loft = 10.4 },
 }
 
-local playerColors = { "White", "Blue", "Pink", "Gold" }
+local playerColors, eventLabels
 local players, playerCount
 local holes, round, holeIndex, activeHole
 local selected, turnTaken, simultaneous, collideBalls
@@ -32,10 +37,6 @@ local networkPhases = { "lobby", "playing", "scorecard", "transfer" }
 local coursePage = 1
 local roundLength = 3
 local recentEvents = {}
-local eventLabels = {
-	full = "Inventory full", penalty = "Out of bounds", cup = "Holed", ace = "Hole in one",
-	limit = "Stroke limit",
-}
 local cupSparkles
 local playerEffects
 
@@ -151,16 +152,16 @@ local function reportEvent(slot, cue, item, position, opponent)
 	local power = powers and powers.items[item]
 	local target
 	if power and cue == "pickup" then
-		label = "Picked up " .. power.label
+		label = string.format(tr("Picked up %s"), power.label)
 	elseif power and cue == "use" then
 		label = power.label
 		if power.target == "opponent" then
 			target = playerColors[opponent]
 			if not target or opponent == slot or opponent > playerCount then return end
 		elseif power.course then
-			target = "Course"
+			target = tr("Course")
 		else
-			target = "Self"
+			target = tr("Self")
 		end
 	end
 	local effect = cue == "use" and power and power.key or cue
@@ -195,9 +196,9 @@ local function drawEvents(width, count)
 		local who = event.name
 		if event.target then
 			who = who .. " -> " .. event.target
-			if event.target == "Self" then
+			if event.target == tr("Self") then
 				g_ui.pushStyleColor("Text", 0.55, 0.95, 0.62)
-			elseif event.target == "Course" then
+			elseif event.target == tr("Course") then
 				g_ui.pushStyleColor("Text", 1, 0.57, 0.54)
 			else
 				g_ui.pushStyleColor("Text", 0.53, 0.79, 1)
@@ -400,9 +401,9 @@ local function scorePoints(strokes)
 end
 
 local function bestLabel(hole)
-	if not hole.best then return "Local best: -" end
-	local unit = hole.best == 1 and "stroke" or "strokes"
-	return string.format("Local best: %d %s / %d pts", hole.best, unit, scorePoints(hole.best))
+	if not hole.best then return tr("Local best: -") end
+	local label = hole.best == 1 and tr("Local best: %d stroke / %d pts") or tr("Local best: %d strokes / %d pts")
+	return string.format(label, hole.best, scorePoints(hole.best))
 end
 
 local function recordScore()
@@ -421,6 +422,13 @@ local function recordScore()
 end
 
 function init()
+	german = g_var.str("core_language"):sub(1, 2) == "de"
+	if german then g_i18n.register("de.po") end
+	playerColors = { tr("White"), tr("Blue"), tr("Pink"), tr("Gold") }
+	eventLabels = {
+		full = tr("Inventory full"), penalty = tr("Out of bounds"), cup = tr("Holed"), ace = tr("Hole in one"),
+		limit = tr("Stroke limit"),
+	}
 	players, holes, held, round = {}, {}, {}, {}
 	sounds = {}
 	local nodes = {}
@@ -454,6 +462,8 @@ function init()
 		tokens = { [0] = nodes["Golf Token empty"] }
 		for i, item in ipairs(powers.items) do
 			tokens[i] = nodes["Golf Token " .. item.key]
+			item.label = tr(item.label)
+			item.tooltip = item.label .. "\n" .. tr(item.help)
 		end
 		bumperModels = {}
 		for i = 1, powers.maxBumpers do
@@ -475,8 +485,8 @@ function init()
 			index = index,
 			name = group:property("name"),
 			par = assert(tonumber(group:property("par"))),
-			theme = catalog and catalog[index].setting or "classic",
-			hint = catalog and catalog[index].hint,
+			theme = catalog and tr(catalog[index].setting) or tr("classic"),
+			hint = catalog and catalog[index].hint and tr(catalog[index].hint),
 			group = group,
 			green = assert(nodes["Green" .. suffix]),
 			tees = tees,
@@ -488,7 +498,10 @@ function init()
 			actors = {},
 			cushions = {},
 		}
-		loadRecord(holes[index])
+		-- Keep the record key based on the original course name.
+		local hole = holes[index]
+		loadRecord(hole)
+		if german and catalog then hole.name = tr(catalog[index].name) end
 		if hazards then
 			holes[index].hazards = hazards.bind(catalog, index, group, nodes)
 		end
@@ -887,10 +900,10 @@ local function drawLobby(start, width, height, sidebar)
 	else
 		g_ui.setViewport(left, listHeight + 24, right, math.max(1, height - listHeight - 36))
 	end
-	beginPanel(menu == "multiplayer" and "MULTIPLAYER" or "QUICK ROUND", 0, 0, sidebar, height,
-		sidebar >= 255 and 20 or 14)
+	beginPanel(menu == "multiplayer" and tr("MULTIPLAYER") or tr("QUICK ROUND"), 0, 0, sidebar, height,
+		sidebar >= 255 and 20 or 14, sidebar < 200 and 8 or nil)
 	local canStart = menu == "quick" or (networkMode == "host" and playerCount > 1)
-	if g_ui.button("golf-main-menu", "Main menu") then
+	if g_ui.button("golf-main-menu", tr("Main menu")) then
 		returnToMainMenu()
 		endPanel()
 		return
@@ -899,7 +912,7 @@ local function drawLobby(start, width, height, sidebar)
 		g_ui.text(sessionNotice)
 	end
 	if menu == "quick" then
-		g_ui.text("LOCAL PLAYERS", 16)
+		g_ui.text(tr("LOCAL PLAYERS"), sidebar < 180 and 14 or 16)
 		local buttonWidth = math.max(0, math.floor((sidebar - 70) / 4))
 		for i = 1, #players do
 			if i > 1 then
@@ -911,7 +924,7 @@ local function drawLobby(start, width, height, sidebar)
 		end
 	else
 		if networkMode ~= "client" then
-			g_ui.text("MAX PLAYERS", 16)
+			g_ui.text(tr("MAX PLAYERS"), 16)
 			local first = networkMode == "host" and math.max(2, playerCount) or 2
 			local buttonWidth = math.max(0, math.floor((sidebar - 70) / 3))
 			for count = first, #players do
@@ -925,51 +938,54 @@ local function drawLobby(start, width, height, sidebar)
 		end
 		g_ui.networkSetup()
 		if networkMode == "host" then
-			g_ui.text(string.format("%d / %d players", playerCount, maxPlayers))
+			g_ui.text(string.format(tr("%d / %d players"), playerCount, maxPlayers))
 		elseif networkMode == "client" then
-			g_ui.text(localPlayer and ("Playing as " .. playerColors[localPlayer]) or "Waiting for a player slot.")
+			g_ui.text(localPlayer and (string.format(tr("Playing as %s"), playerColors[localPlayer])) or tr("Waiting for a player slot."))
 		end
 	end
 	if networkMode ~= "client" then
-		simultaneous = g_ui.checkbox("golf-simultaneous", "Simultaneous play", simultaneous)
-		local collisions = g_ui.checkbox("golf-collisions", "Ball collisions", collideBalls)
+		simultaneous = g_ui.checkbox("golf-simultaneous", tr("Simultaneous play"), simultaneous)
+		local collisions = g_ui.checkbox("golf-collisions", tr("Ball collisions"), collideBalls)
 		if collisions ~= collideBalls then
 			setBallCollisions(collisions)
 		end
 		g_ui.separator()
 		if canStart and #round == roundLength then
-			start = g_ui.button("golf-start", "START ROUND", math.max(0, sidebar - 36), 42) or start
+			start = g_ui.button("golf-start", tr("START ROUND"), math.max(0, sidebar - 36), 42) or start
 		elseif canStart then
-			g_ui.text(string.format("Choose %d holes to start.", roundLength))
+			g_ui.text(string.format(tr("Choose %d holes to start."), roundLength))
 		end
 	end
 	endPanel()
-	beginPanel("COURSES / ROUND ORDER", left, 12, listWidth, listHeight, 19)
+	local narrow = listWidth < 270
+	beginPanel(narrow and tr("HOLES") or tr("COURSES / ROUND ORDER"), left, 12, listWidth, listHeight, 19, narrow and 8 or nil)
 	if networkMode ~= "client" and #holes >= 9 then
 		for i, length in ipairs({ 3, 6, 9 }) do
 			if i > 1 then
 				g_ui.sameLine()
 			end
-			if selectionButton("golf-round-length-" .. length, length .. " holes", length == roundLength) then
+			local label = narrow and tostring(length) or string.format(tr("%d holes"), length)
+			local width = narrow and math.floor((listWidth - 40) / 3) or nil
+			if selectionButton("golf-round-length-" .. length, label, length == roundLength, width) then
 				setRoundLength(length)
 			end
 		end
 	end
-	local thumbnailSize = listWidth >= 172 and math.min(sideBySide and 92 or 64, math.floor(listWidth * 0.28)) or 0
-	local rowHeight = math.max(29, thumbnailSize)
+	local thumbnailSize = not narrow and math.min(sideBySide and 92 or 64, math.floor(listWidth * 0.28)) or 0
+	local rowHeight = math.max(42, thumbnailSize)
 	local coursesPerPage = grid and 12 or math.max(1, math.min(6, math.floor((listHeight - 125) / (rowHeight + 5))))
 	local pages = math.ceil(#holes / coursesPerPage)
 	coursePage = math.min(coursePage, pages)
 	if pages > 1 then
-		if g_ui.button("golf-courses-prev", "Previous") then
+		if g_ui.button("golf-courses-prev", narrow and "<" or tr("Previous")) then
 			coursePage = math.max(1, coursePage - 1)
 		end
 		g_ui.sameLine()
-		if g_ui.button("golf-courses-next", "Next") then
+		if g_ui.button("golf-courses-next", narrow and ">" or tr("Next")) then
 			coursePage = math.min(pages, coursePage + 1)
 		end
 		g_ui.sameLine()
-		g_ui.text(string.format("Page %d / %d", coursePage, pages))
+		g_ui.text(string.format(tr("Page %d / %d"), coursePage, pages))
 	end
 	g_ui.pushStyleColor("CheckMark", 1, 0.81, 0.33)
 	local first = (coursePage - 1) * coursesPerPage + 1
@@ -990,13 +1006,14 @@ local function drawLobby(start, width, height, sidebar)
 			if networkMode == "client" then
 				g_ui.text(label, 15)
 			else
-				courseButton(i, label, order, math.min(340, math.max(0, listWidth - thumbnailSize - 52)), rowHeight)
+				local width = narrow and listWidth - 20 or listWidth - thumbnailSize - 52
+				courseButton(i, label, order, math.min(340, math.max(0, width)), rowHeight)
 			end
 		end
 	end
 	g_ui.popStyleColor()
 	if #round == 0 then
-		g_ui.text("Select at least one hole.")
+		g_ui.text(tr("Select at least one hole."))
 	end
 	endPanel()
 	if canStart and start and #round == roundLength then
@@ -1048,7 +1065,7 @@ local function drawOpponents(player, left, bottom, width)
 	end
 	local height = 100 + #targets * 44
 	beginPanel(powers.items[armedPower.item].label, left, math.max(0, bottom - height), width, height, 16, 8)
-	g_ui.text(#targets == 0 and "No opponents" or "Choose opponent")
+	g_ui.text(#targets == 0 and tr("No opponents") or tr("Choose opponent"))
 	for _, i in ipairs(targets) do
 		if g_ui.button("golf-power-target-" .. i, playerColors[i], width - 18, 40) then
 			requestPower(player, armedPower.item, 0, 0, i)
@@ -1056,7 +1073,7 @@ local function drawOpponents(player, left, bottom, width)
 			break
 		end
 	end
-	if g_ui.button("golf-power-cancel", "Cancel", width - 18, 32) then armedPower = nil end
+	if g_ui.button("golf-power-cancel", tr("Cancel"), width - 18, 32) then armedPower = nil end
 	endPanel()
 end
 
@@ -1148,25 +1165,25 @@ local function drawRoundMenu(player, width, height)
 	local logHeight = #recentEvents > 0 and 30 + math.min(6, #recentEvents) * 20 or 0
 	local panelHeight = 176 + (activeHole.hint and 20 or 0) + rows * playerCount + logHeight
 	beginPanel(activeHole.name, 8, 58, panelWidth, math.max(1, math.min(panelHeight, height - 66)), 18, 12)
-	if g_ui.button("golf-pause", networkMode == "offline" and "Pause" or "Round menu", 94, 38) then
+	if g_ui.button("golf-pause", networkMode == "offline" and tr("Pause") or tr("Round menu"), 112, 38) then
 		paused, menuOpen = true, false
 	end
 	g_ui.sameLine()
-	showTrajectory = g_ui.checkbox("golf-trajectory", "Trajectory", showTrajectory)
-	local mode = simultaneous and "Simultaneous" or networkMode == "offline" and "Hot seat" or "Online turns"
+	showTrajectory = g_ui.checkbox("golf-trajectory", tr("Trajectory"), showTrajectory)
+	local mode = simultaneous and tr("Simultaneous") or networkMode == "offline" and tr("Hot seat") or tr("Online turns")
 	g_ui.text(mode)
 	if activeHole.hint then g_ui.text(activeHole.hint) end
-	g_ui.text(player.club.name .. "   Drag back and release.")
+	g_ui.text(string.format(tr("%s   Drag back and release."), player.club.name))
 	g_ui.separator()
-	g_ui.text("PLAYERS / STROKES", 16)
+	g_ui.text(tr("PLAYERS / STROKES"), 16)
 	local buttonWidth = math.max(0, panelWidth - 44)
 	local choose
 	for i = 1, playerCount do
 		local entry = players[i]
-		local result = entry.holed and " (holed)" or (entry.finished and " (limit)" or "")
+		local result = entry.holed and tr(" (holed)") or (entry.finished and tr(" (limit)") or "")
 		local name = (i == selected and "> " or "") .. playerColors[i]
 		if networkMode ~= "offline" and i == localPlayer then
-			name = name .. " (you)"
+			name = name .. tr(" (you)")
 		end
 		local label = string.format("%s: %d%s", name, entry.strokes, result)
 		if networkMode == "offline" and simultaneous and not entry.finished then
@@ -1179,7 +1196,7 @@ local function drawRoundMenu(player, width, height)
 	end
 	if #recentEvents > 0 then
 		g_ui.separator()
-		g_ui.text("ACTION LOG", 16)
+		g_ui.text(tr("ACTION LOG"), 16)
 		drawEvents(panelWidth)
 	end
 	endPanel()
@@ -1195,7 +1212,7 @@ local function drawHud(status, player, direction, power, width, height, canAct)
 	g_ui.pushStyleVar("ChildRounding", 9)
 	g_ui.pushStyleVar("FrameRounding", 6)
 	beginPanel("Round controls", 8, 8, 86, 44, 0, 2)
-	if g_ui.button("golf-menu", menuOpen and "Close  -" or "Menu  +", 80, 38) then
+	if g_ui.button("golf-menu", menuOpen and tr("Close  -") or tr("Menu  +"), 80, 38) then
 		menuOpen, drag, armedPower = not menuOpen, nil, nil
 	end
 	endPanel()
@@ -1205,10 +1222,10 @@ local function drawHud(status, player, direction, power, width, height, canAct)
 	local left = math.max(102, (width - bar) / 2)
 	local slot = simultaneous and networkMode ~= "offline" and localPlayer or selected
 	beginPanel("Score", left, 8, bar, 44, 0, 11)
-	g_ui.text(string.format("HOLE %d/%d    PAR %d", holeIndex, #round, activeHole.par), compact and 14 or 17)
+	g_ui.text(string.format(tr("HOLE %d/%d    PAR %d"), holeIndex, #round, activeHole.par), compact and 14 or 17)
 	g_ui.sameLine()
 	g_ui.pushStyleColor("Text", 1, 0.78, 0.35)
-	local score = compact and "%s   %d" or "  %s   STROKES %d"
+	local score = compact and "%s   %d" or tr("  %s   STROKES %d")
 	g_ui.text(string.format(score, playerColors[slot], players[slot].strokes), compact and 14 or 17)
 	g_ui.popStyleColor()
 	endPanel()
@@ -1217,17 +1234,17 @@ local function drawHud(status, player, direction, power, width, height, canAct)
 	if powers then
 		local field = activeHole.powers
 		if field.weather then effects[#effects + 1] = field.weather.label end
-		if field.windUntil > playTime then effects[#effects + 1] = "Wind " .. math.ceil(field.windUntil - playTime) .. "s" end
-		if player.aimEffect == powers.aim.focus then effects[#effects + 1] = "Steady aim" end
+		if field.windUntil > playTime then effects[#effects + 1] = string.format(tr("Wind %ds"), math.ceil(field.windUntil - playTime)) end
+		if player.aimEffect == powers.aim.focus then effects[#effects + 1] = tr("Steady aim") end
 	end
 	if armedPower and armedPower.target == "direction" then
-		status = "Aim wind. Uses your stroke."
+		status = tr("Aim wind. Uses your stroke.")
 	elseif armedPower and armedPower.item == powers.itemIds.slingshot then
-		status = "Drag to rotate. Release to place."
+		status = tr("Drag to rotate. Release to place.")
 	elseif armedPower and armedPower.target == "ground" then
-		status = "Click a spot on the green."
+		status = tr("Click a spot on the green.")
 	elseif drag then
-		status = string.format("%s   POWER %d%%", player.club.name, math.floor(power * 100 + 0.5))
+		status = string.format(tr("%s   POWER %d%%"), player.club.name, math.floor(power * 100 + 0.5))
 	end
 	local event = recentEvents[1]
 	local notify = event and tide - event.time < 3 and not drag and not armedPower
@@ -1362,10 +1379,10 @@ end
 local function drawResults(advance, width, height)
 	local moreHoles = holeIndex < #round
 	local cardWidth, cardHeight = math.min(420, width), math.min(320, height)
-	beginPanel(moreHoles and "HOLE COMPLETE" or "ROUND COMPLETE",
+	beginPanel(moreHoles and tr("HOLE COMPLETE") or tr("ROUND COMPLETE"),
 		(width - cardWidth) / 2, (height - cardHeight) / 2, cardWidth, cardHeight, 20)
-	g_ui.text(string.format("Hole %d / %d  |  %s", holeIndex, #round, activeHole.name))
-	g_ui.text("Player  |  Strokes per hole  |  Total")
+	g_ui.text(string.format(tr("Hole %d / %d  |  %s"), holeIndex, #round, activeHole.name))
+	g_ui.text(tr("Player  |  Strokes per hole  |  Total"))
 	g_ui.separator()
 	for i = 1, playerCount do
 		local scores = players[i].scores
@@ -1382,12 +1399,12 @@ local function drawResults(advance, width, height)
 	end
 	g_ui.separator()
 	if networkMode == "client" then
-		g_ui.text("Waiting for the host.")
+		g_ui.text(tr("Waiting for the host."))
 	elseif moreHoles then
-		advance = g_ui.button("golf-continue", "Next hole") or advance
+		advance = g_ui.button("golf-continue", tr("Next hole")) or advance
 		g_ui.sameLine()
 	end
-	local leave = networkMode ~= "client" and g_ui.button("golf-results-lobby", "Main menu")
+	local leave = networkMode ~= "client" and g_ui.button("golf-results-lobby", tr("Main menu"))
 	if #recentEvents > 0 then
 		g_ui.separator()
 		drawEvents(cardWidth)
@@ -1715,7 +1732,7 @@ local function updateNetworkMode()
 		round, simultaneous = offlineRound, offlineSimultaneous
 		offlineRound, offlineSimultaneous = nil, nil
 		if mode == "offline" then
-			sessionNotice = "Connection to host closed."
+			sessionNotice = tr("Connection to host closed.")
 		end
 	end
 	if mode == "client" then
@@ -1755,7 +1772,7 @@ local function updateNetwork(dt)
 						if event == "disconnected" then
 							table.remove(peers, i)
 							playerCount = 1 + #peers
-							sessionNotice = "A guest left the game."
+							sessionNotice = tr("A guest left the game.")
 							returnToLobby()
 							snapshotTime = 0
 						elseif event == "message" and #message <= 128 then
@@ -1771,12 +1788,12 @@ local function updateNetwork(dt)
 				end
 			end
 		elseif event == "disconnected" then
-			localPlayer, sessionNotice = nil, "Host disconnected."
+			localPlayer, sessionNotice = nil, tr("Host disconnected.")
 			returnToLobby()
 		elseif event == "message" and peer == g_net.HOST and #message <= 4096 then
 			local kind, payload = message:match("^(%l+) (.+)$")
 			if message == "unavailable" then
-				sessionNotice = "Round in progress or lobby full."
+				sessionNotice = tr("Round in progress or lobby full.")
 			elseif kind == "sound" and #message <= 32 then
 				playSound(payload)
 			elseif kind == "event" and #message <= 96 and phase ~= "lobby" then
@@ -1826,17 +1843,17 @@ local function drawHighscores(width, height)
 	local buttonWidth = math.max(1, math.floor((w - 44) / 3))
 	beginPanel("MINIGOLF / TOP 10", x, (height - h) / 2, w, h, 19, 10, 0.9)
 	local step = 0
-	if g_ui.button("golf-board-prev", "< Prev", buttonWidth, 32) then step = -1 end
+	if g_ui.button("golf-board-prev", tr("< Prev"), buttonWidth, 32) then step = -1 end
 	g_ui.sameLine()
-	if g_ui.button("golf-board-back", "Back", buttonWidth, 32) then menu = "main" end
+	if g_ui.button("golf-board-back", tr("Back"), buttonWidth, 32) then menu = "main" end
 	g_ui.sameLine()
-	if g_ui.button("golf-board-next", "Next >", buttonWidth, 32) then step = 1 end
+	if g_ui.button("golf-board-next", tr("Next >"), buttonWidth, 32) then step = 1 end
 	if step ~= 0 then showCourse(holes[(activeHole.index - 1 + step) % #holes + 1]) end
 	local hole = activeHole
 	g_ui.text(string.format("%d/%d   %s", hole.index, #holes, hole.name), 17)
 	g_ui.text("Par " .. hole.par .. "  |  " .. bestLabel(hole), 15)
-	g_ui.text(scorePoints(1) .. " pts for an ace, -1 per extra stroke", 14)
-	if hole.saveFailed then g_ui.text("Local save unavailable.") end
+	g_ui.text(string.format(tr("%d pts for an ace, -1 per extra stroke"), scorePoints(1)), 14)
+	if hole.saveFailed then g_ui.text(tr("Local save unavailable.")) end
 	g_ui.leaderboard(hole.board)
 	endPanel()
 end
@@ -1850,13 +1867,13 @@ local function drawMainMenu(width, height)
 	local top = side and (height - panelHeight) / 2 or math.max(0, height - panelHeight - 18)
 	beginPanel("CLOVER / MINIGOLF", left, top, panelWidth, panelHeight, 22, nil, 0.58)
 	g_ui.pushStyleColor("Button", 0.07, 0.29, 0.28, 0.85)
-	if g_ui.button("golf-quick-round", "Quick round", buttonWidth, 38) then
+	if g_ui.button("golf-quick-round", tr("Quick round"), buttonWidth, 38) then
 		menu = "quick"
-	elseif g_ui.button("golf-multiplayer", "Multiplayer", buttonWidth, 38) then
+	elseif g_ui.button("golf-multiplayer", tr("Multiplayer"), buttonWidth, 38) then
 		menu = "multiplayer"
-	elseif g_ui.button("golf-highscores", "Highscores", buttonWidth, 38) then
+	elseif g_ui.button("golf-highscores", tr("Highscores"), buttonWidth, 38) then
 		menu = "highscores"
-	elseif g_ui.button("golf-quit", "Quit", buttonWidth, 38) then
+	elseif g_ui.button("golf-quit", tr("Quit"), buttonWidth, 38) then
 		g_ui.leaveGame()
 	end
 	g_ui.popStyleColor()
@@ -1867,34 +1884,35 @@ local function drawPauseMenu(width, height)
 	local panelWidth = math.min(320, width)
 	local panelHeight = math.min(332, height)
 	local buttonWidth = math.max(1, panelWidth - 38)
-	beginPanel(networkMode == "offline" and "PAUSED" or "ROUND MENU",
+	beginPanel(networkMode == "offline" and tr("PAUSED") or tr("ROUND MENU"),
 		(width - panelWidth) / 2, (height - panelHeight) / 2, panelWidth, panelHeight, 22)
-	if g_ui.button("golf-resume-play", "Resume game", buttonWidth, 38) then
+	if g_ui.button("golf-resume-play", tr("Resume game"), buttonWidth, 38) then
 		paused = false
 	end
 	if g_var and g_var.exists and g_var.exists("cl_quality") then
 		local mode = g_var.str("cl_quality")
-		local title = ({auto="Auto", high="High", medium="Medium", low="Low"})[mode]
-		if g_ui.button("golf-quality", "Quality: " .. title, buttonWidth, 38) then
+		local title = ({auto=tr("Auto"), high=tr("High"), medium=tr("Medium"), low=tr("Low")})[mode]
+		if g_ui.button("golf-quality", string.format(tr("Quality: %s"), title), buttonWidth, 38) then
 			g_var.setStr("cl_quality", ({auto="high", high="medium", medium="low", low="auto"})[mode])
 		end
 	end
 	if g_var and g_var.exists and g_var.exists("r_raycast") then
 		local rays = g_var.bool("r_raycast")
-		if g_ui.checkbox("golf-raycast", "Voxel ray casting", rays) ~= rays then
+		if g_ui.checkbox("golf-raycast", tr("Voxel ray casting"), rays) ~= rays then
 			g_var.setBool("r_raycast", not rays)
 		end
 	end
 	if g_var and g_var.exists and g_var.exists("cl_shadowcascades") and g_var.exists("cl_shadowmap") then
 		local quality = g_var.bool("cl_shadowmap") and g_var.int("cl_shadowcascades") or 1
-		if g_ui.button("golf-shadows", "Shadows: " .. ({"Off", "Low", "Medium", "High"})[quality], buttonWidth, 38) then
+		local title = ({tr("Off"), tr("Low"), tr("Medium"), tr("High")})[quality]
+		if g_ui.button("golf-shadows", string.format(tr("Shadows: %s"), title), buttonWidth, 38) then
 			g_var.setBool("cl_shadowmap", quality ~= 4)
 			if quality ~= 4 then g_var.setInt("cl_shadowcascades", quality + 1) end
 		end
 	end
-	if g_ui.button("golf-end-round", "End round", buttonWidth, 38) then
+	if g_ui.button("golf-end-round", tr("End round"), buttonWidth, 38) then
 		returnToMainMenu()
-	elseif g_ui.button("golf-quit-round", "Quit", buttonWidth, 38) then
+	elseif g_ui.button("golf-quit-round", tr("Quit"), buttonWidth, 38) then
 		g_ui.leaveGame()
 	end
 	endPanel()
@@ -1978,7 +1996,7 @@ function tick(dt)
 			moveToNextHole(dt)
 		end
 		local w = math.min(320, width)
-		beginPanel("NEXT HOLE", (width - w) / 2, 12, w, 80, 16)
+		beginPanel(tr("NEXT HOLE"), (width - w) / 2, 12, w, 80, 16)
 		g_ui.text(holes[round[math.min(holeIndex + (phase == "transfer" and 1 or 0), #round)]].name)
 		endPanel()
 		return
@@ -2011,12 +2029,12 @@ function tick(dt)
 			drawTargetCircle(player.position.x, player.position.y - 0.38, player.position.z, 0.86)
 		end
 		if not turn then
-			status = "Waiting for " .. playerColors[selected] .. " to play."
+			status = string.format(tr("Waiting for %s to play."), playerColors[selected])
 		elseif player.penaltyUntil and playTime < player.penaltyUntil and not drag then
-			status = "Out of bounds. One penalty stroke."
+			status = tr("Out of bounds. One penalty stroke.")
 		end
 	elseif player.finished then
-		status = "Waiting for the other players."
+		status = tr("Waiting for the other players.")
 	end
 	drawHud(status, player, direction, power, width, height, canAct)
 end

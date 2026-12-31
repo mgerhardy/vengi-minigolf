@@ -15,6 +15,10 @@ Choose **Quick round**, select the holes and drag back to shoot. Press
 Press **Esc** during a round to change shadows, quality or voxel ray casting.
 **Auto** adapts quality to the frame rate. **High**, **Medium** and **Low** keep it fixed.
 
+The game follows the player language (English or German). Run `make check-po`
+to check menu labels, course hints and power-up descriptions. The original
+course names still identify local records and leaderboards.
+
 ## How it works
 
 `clover-green.lua` builds the course models from `courses.lua`, `scenery.lua`

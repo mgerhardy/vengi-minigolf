@@ -565,6 +565,7 @@ function main(_, _, _, rules, players, audio, catalog, hazards, windmillPath, po
 		})
 	end
 
+	g_scenegraph.addData("de.po", "text/x-gettext-translation", readAsset("po/de.po"))
 	g_scenegraph.addData("Scene Script", "application/x-lua", source, "scene-script")
 	g_scenegraph.addData("Golf Course Catalog", "application/x-lua", courseSource, "scene-module")
 	g_scenegraph.addData("Golf Hazards", "application/x-lua", readAsset(hazards), "scene-module")

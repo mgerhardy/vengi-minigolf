@@ -1,0 +1,508 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Clover Green 1\n"
+"PO-Revision-Date: 2026-12-26 20:00+0100\n"
+"Last-Translator: Clover Green\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Inventory full"
+msgstr "Inventar voll"
+
+msgid "Out of bounds"
+msgstr "Im Aus"
+
+msgid "Holed"
+msgstr "Eingelocht"
+
+msgid "Hole in one"
+msgstr "Ass"
+
+msgid "Stroke limit"
+msgstr "Schlaglimit"
+
+msgid "White"
+msgstr "Weiß"
+
+msgid "Blue"
+msgstr "Blau"
+
+msgid "Pink"
+msgstr "Rosa"
+
+msgid "Gold"
+msgstr "Gold"
+
+msgid "MULTIPLAYER"
+msgstr "MEHRSPIELER"
+
+msgid "QUICK ROUND"
+msgstr "KURZE RUNDE"
+
+msgid "Main menu"
+msgstr "Hauptmenü"
+
+msgid "LOCAL PLAYERS"
+msgstr "SPIELER VOR ORT"
+
+msgid "MAX PLAYERS"
+msgstr "MAX. SPIELER"
+
+msgid "%d / %d players"
+msgstr "%d / %d Spieler"
+
+msgid "Waiting for a player slot."
+msgstr "Warte auf freien Platz."
+
+msgid "Simultaneous play"
+msgstr "Gleichzeitig"
+
+msgid "Ball collisions"
+msgstr "Ballkollisionen"
+
+msgid "START ROUND"
+msgstr "STARTEN"
+
+msgid "Choose %d holes to start."
+msgstr "%d Bahnen wählen."
+
+msgid "COURSES / ROUND ORDER"
+msgstr "BAHNEN / REIHENFOLGE"
+
+msgid "Previous"
+msgstr "Zurück"
+
+msgid "Next"
+msgstr "Weiter"
+
+msgid "Page %d / %d"
+msgstr "Seite %d / %d"
+
+msgid "Select at least one hole."
+msgstr "Wähle mindestens eine Bahn."
+
+msgid "No opponents"
+msgstr "Keine Gegner"
+
+msgid "Choose opponent"
+msgstr "Gegner wählen"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Round menu"
+msgstr "Rundenmenü"
+
+msgid "Trajectory"
+msgstr "Flugbahn"
+
+msgid "Simultaneous"
+msgstr "Gleichzeitig"
+
+msgid "Hot seat"
+msgstr "Abwechselnd"
+
+msgid "Online turns"
+msgstr "Online abwechselnd"
+
+msgid "PLAYERS / STROKES"
+msgstr "SPIELER / SCHLÄGE"
+
+msgid " (holed)"
+msgstr " (eingelocht)"
+
+msgid " (limit)"
+msgstr " (Limit)"
+
+msgid " (you)"
+msgstr " (du)"
+
+msgid "ACTION LOG"
+msgstr "EREIGNISSE"
+
+msgid "Close  -"
+msgstr "Zu  -"
+
+msgid "Menu  +"
+msgstr "Menü  +"
+
+msgid "HOLE %d/%d    PAR %d"
+msgstr "BAHN %d/%d    PAR %d"
+
+msgid "  %s   STROKES %d"
+msgstr "  %s   SCHLÄGE %d"
+
+msgid "Steady aim"
+msgstr "Ruhig zielen"
+
+msgid "Aim wind. Uses your stroke."
+msgstr "Wind ausrichten. Zählt als Schlag."
+
+msgid "Drag to rotate. Release to place."
+msgstr "Ziehen zum Drehen, loslassen zum Setzen."
+
+msgid "Click a spot on the green."
+msgstr "Wähle eine Stelle auf dem Grün."
+
+msgid "%s   POWER %d%%"
+msgstr "%s   KRAFT %d%%"
+
+msgid "HOLE COMPLETE"
+msgstr "BAHN GESCHAFFT"
+
+msgid "ROUND COMPLETE"
+msgstr "RUNDE BEENDET"
+
+msgid "Waiting for the host."
+msgstr "Warte auf den Gastgeber."
+
+msgid "Next hole"
+msgstr "Nächste Bahn"
+
+msgid "Connection to host closed."
+msgstr "Verbindung getrennt."
+
+msgid "A guest left the game."
+msgstr "Ein Gast hat das Spiel verlassen."
+
+msgid "Host disconnected."
+msgstr "Gastgeber getrennt."
+
+msgid "Round in progress or lobby full."
+msgstr "Runde läuft oder Raum voll."
+
+msgid "< Prev"
+msgstr "< Zurück"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "Next >"
+msgstr "Weiter >"
+
+msgid "Local save unavailable."
+msgstr "Lokales Speichern nicht möglich."
+
+msgid "Quick round"
+msgstr "Schnelle Runde"
+
+msgid "Multiplayer"
+msgstr "Mehrspieler"
+
+msgid "Highscores"
+msgstr "Bestenliste"
+
+msgid "Quit"
+msgstr "Beenden"
+
+msgid "PAUSED"
+msgstr "PAUSE"
+
+msgid "ROUND MENU"
+msgstr "RUNDENMENÜ"
+
+msgid "Resume game"
+msgstr "Weiterspielen"
+
+msgid "Auto"
+msgstr "Automatisch"
+
+msgid "High"
+msgstr "Hoch"
+
+msgid "Medium"
+msgstr "Mittel"
+
+msgid "Low"
+msgstr "Niedrig"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Voxel ray casting"
+msgstr "Voxel-Raycasting"
+
+msgid "End round"
+msgstr "Runde beenden"
+
+msgid "NEXT HOLE"
+msgstr "NÄCHSTE BAHN"
+
+msgid "Out of bounds. One penalty stroke."
+msgstr "Im Aus. Ein Strafschlag."
+
+msgid "Waiting for the other players."
+msgstr "Warte auf die anderen Spieler."
+
+msgid "Local best: -"
+msgstr "Rekord: -"
+
+msgid "classic"
+msgstr "Klassisch"
+
+msgid "Hole %d / %d  |  %s"
+msgstr "Bahn %d / %d  |  %s"
+
+msgid "Player  |  Strokes per hole  |  Total"
+msgstr "Spieler  |  Schläge je Bahn  |  Gesamt"
+
+msgid "Course"
+msgstr "Bahn"
+
+msgid "Self"
+msgstr "Selbst"
+
+msgid "Picked up %s"
+msgstr "%s erhalten"
+
+msgid "Playing as %s"
+msgstr "Du spielst als %s"
+
+msgid "%d holes"
+msgstr "%d Bahnen"
+
+msgid "%s   Drag back and release."
+msgstr "%s   Ziehen und loslassen."
+
+msgid "Wind %ds"
+msgstr "Wind %d s"
+
+msgid "Waiting for %s to play."
+msgstr "Warte auf %s."
+
+msgid "Local best: %d stroke / %d pts"
+msgstr "Rekord: %d Schlag / %d Pkt."
+
+msgid "Local best: %d strokes / %d pts"
+msgstr "Rekord: %d Schläge / %d Pkt."
+
+msgid "%d pts for an ace, -1 per extra stroke"
+msgstr "Ass: %d Punkte, je weiterer Schlag -1"
+
+msgid "Quality: %s"
+msgstr "Qualität: %s"
+
+msgid "Shadows: %s"
+msgstr "Schatten: %s"
+
+msgid "CLOVER GREEN"
+msgstr "Clover Green"
+
+msgid "station"
+msgstr "Bahnhof"
+
+msgid "Follow the rails into the tunnel."
+msgstr "Folge den Schienen in den Tunnel."
+
+msgid "SLUICE HOP"
+msgstr "Schleuse"
+
+msgid "freight"
+msgstr "Hafen"
+
+msgid "Time the jump or take the pier."
+msgstr "Pass den Sprung ab oder nimm den Steg."
+
+msgid "CLOCKWORK GATE"
+msgstr "Uhrwerktor"
+
+msgid "clock"
+msgstr "Uhrwerk"
+
+msgid "HARD HAT ALLEY"
+msgstr "Baustelle"
+
+msgid "works"
+msgstr "Bauhof"
+
+msgid "Cut across or bank left."
+msgstr "Kürze ab oder nutze die linke Bande."
+
+msgid "WATER GARDEN"
+msgstr "Wassergarten"
+
+msgid "garden"
+msgstr "Garten"
+
+msgid "Jump the lilies and bank off the hedge."
+msgstr "Über die Seerosen zur Hecke spielen."
+
+msgid "ARCHWAY RUN"
+msgstr "Bogengang"
+
+msgid "fort"
+msgstr "Burg"
+
+msgid "DESERT HORSESHOE"
+msgstr "Hufeisen"
+
+msgid "dunes"
+msgstr "Dünen"
+
+msgid "COPPER BILLIARDS"
+msgstr "Kupferbillard"
+
+msgid "pool"
+msgstr "Billard"
+
+msgid "SPLIT SHIELD"
+msgstr "Doppelschild"
+
+msgid "regatta"
+msgstr "Regatta"
+
+msgid "Time the gate or skirt the sand."
+msgstr "Warte aufs Tor oder umfahre den Sand."
+
+msgid "TIDE COLLAR"
+msgstr "Gezeitenring"
+
+msgid "reef"
+msgstr "Riff"
+
+msgid "BIG TOP LOOP"
+msgstr "Zirkusloop"
+
+msgid "circus"
+msgstr "Zirkus"
+
+msgid "Hit hard or take the side lane."
+msgstr "Schlag fest oder nimm die Seitenbahn."
+
+msgid "PRISM PINBALL"
+msgstr "Prismaflipper"
+
+msgid "neon"
+msgstr "Neon"
+
+msgid "Aim at the gold kickout."
+msgstr "Ziele auf den goldenen Auswerfer."
+
+msgid "DROP SHOT"
+msgstr "Steilabfahrt"
+
+msgid "alpine"
+msgstr "Alpen"
+
+msgid "Pick a ski run around the ridge."
+msgstr "Wähle eine Piste um den Grat."
+
+msgid "CROSSWIND RUNWAY"
+msgstr "Seitenwind"
+
+msgid "airfield"
+msgstr "Flugplatz"
+
+msgid "Slalom or outer taxiway."
+msgstr "Slalom oder äußere Rollbahn."
+
+msgid "POCKET FUNNEL"
+msgstr "Krater"
+
+msgid "volcano"
+msgstr "Vulkan"
+
+msgid "Let the crater pull you in."
+msgstr "Lass dich in den Krater ziehen."
+
+msgid "STEPPING STONES"
+msgstr "Trittsteine"
+
+msgid "pirates"
+msgstr "Piraten"
+
+msgid "PIT LANE PANIC"
+msgstr "Boxengasse"
+
+msgid "kart"
+msgstr "Kart"
+
+msgid "Watch for reversing karts."
+msgstr "Vorsicht, Karts fahren rückwärts!"
+
+msgid "Overdrive"
+msgstr "Kraftschub"
+
+msgid "Hit 40% harder for 8 seconds."
+msgstr "8 Sekunden lang 40 % mehr Kraft."
+
+msgid "Water Brake"
+msgstr "Wasserbremse"
+
+msgid "Choose a player. Water slows\ntheir next shot as it rolls."
+msgstr "Wähle einen Spieler. Wasser bremst\nseinen nächsten Ball beim Rollen."
+
+msgid "Tailwind"
+msgstr "Rückenwind"
+
+msgid "Aim the wind. It lasts 18 seconds.\nThis counts as your stroke."
+msgstr "Richte den Wind für 18 Sekunden aus.\nDas zählt als Schlag."
+
+msgid "Teleport"
+msgstr "Teleport"
+
+msgid "Move up to 21 units on the green\nor directly into the cup."
+msgstr "Bis zu 21 Einheiten übers Grün\noder direkt ins Loch springen."
+
+msgid "Place Bumper"
+msgstr "Prallpuffer"
+
+msgid "Place anywhere on open turf.\nRepels balls for three hits."
+msgstr "Auf freier Fläche platzieren.\nWirft dreimal Bälle zurück."
+
+msgid "Ice Field"
+msgstr "Eisfeld"
+
+msgid "Snow freezes the turf. All balls\nslide farther. Replaces sand."
+msgstr "Schnee friert den Rasen ein. Alle Bälle\ngleiten weiter. Ersetzt Sand."
+
+msgid "Steady Aim"
+msgstr "Ruhiges Ziel"
+
+msgid "Stop the aim from swaying\nfor your next shot."
+msgstr "Beim nächsten Schlag\nschwankt dein Ziel nicht."
+
+msgid "Split Aim"
+msgstr "Dreifachziel"
+
+msgid "Choose a player. Their next shot\ntakes one of three random paths."
+msgstr "Wähle einen Spieler. Sein nächster Ball\nnimmt zufällig eine von drei Bahnen."
+
+msgid "Wild Aim"
+msgstr "Wackelziel"
+
+msgid "Make a player's aim swing widely\non their next shot."
+msgstr "Das Ziel eines Mitspielers schwankt\nbeim nächsten Schlag stark."
+
+msgid "Slow"
+msgstr "Bremse"
+
+msgid "Cut a player's launch speed by 40%\non their next shot."
+msgstr "Der nächste Schlag eines Mitspielers\nist 40 % langsamer."
+
+msgid "Whirlwind"
+msgstr "Wirbelwind"
+
+msgid "Place a tornado for 20 seconds.\nIt sweeps away even resting balls."
+msgstr "Platziere einen Tornado für 20 Sekunden.\nEr reißt auch ruhende Bälle mit."
+
+msgid "Slingshot"
+msgstr "Schleuder"
+
+msgid "Drag to rotate, release to place.\nThe rubber rail lasts three hits."
+msgstr "Ziehen zum Drehen, loslassen zum Setzen.\nDie Gummibande hält drei Treffer."
+
+msgid "Sandstorm"
+msgstr "Sandsturm"
+
+msgid "Cover the turf in sand. All balls\nslow down. Replaces ice."
+msgstr "Sand bedeckt das Grün und bremst\nalle Bälle. Ersetzt Eis."
+
+msgid "HOLES"
+msgstr "BAHNEN"
