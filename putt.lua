@@ -20,7 +20,7 @@ local playerColors, eventLabels
 local players, playerCount
 local holes, round, holeIndex, activeHole
 local selected, turnTaken, simultaneous, collideBalls
-local phase, drag, held, playTime
+local phase, drag, held, playTime, buttonMode
 local courseDisplay, transferTime, ocean
 local showTrajectory, menuOpen = false, false
 local sounds
@@ -422,6 +422,7 @@ local function recordScore()
 end
 
 function init()
+	buttonMode = g_scenegraph.getSetting("touch_controls") == "buttons"
 	german = g_var.str("core_language"):sub(1, 2) == "de"
 	if german then g_i18n.register("de.po") end
 	playerColors = { tr("White"), tr("Blue"), tr("Pink"), tr("Gold") }
@@ -662,17 +663,46 @@ local function groundUnderPointer(player, item)
 	if id then return x, z, y end
 end
 
+local function aimBar(action, angle, power)
+	local size = g_ui.size()
+	local width = math.min(size.x - 12, 326)
+	local step = (width - 112) / (power and 4 or 2)
+	g_ui.pushStyleVar("WindowPadding", 4, 4)
+	g_ui.pushStyleVar("ItemSpacing", 4, 0)
+	g_ui.beginWindow("Aim controls", (size.x - width) / 2, size.y - (size.y < 480 and 114 or 130), width, 50, 0, 16)
+	if g_ui.button("left", "<", step, 40) then angle = angle - math.rad(2) end
+	g_ui.sameLine()
+	if g_ui.button("right", ">", step, 40) then angle = angle + math.rad(2) end
+	if power then
+		g_ui.sameLine()
+		if g_ui.button("less", "-", step, 40) then power = math.max(1, power - 1) end
+		g_ui.sameLine()
+		if g_ui.button("more", "+", step, 40) then power = math.min(20, power + 1) end
+	end
+	g_ui.sameLine()
+	local hit = g_ui.button("putt", action, 86, 40)
+	g_ui.endWindow()
+	g_ui.popStyleVar()
+	g_ui.popStyleVar()
+	return hit, angle, power
+end
+
 local function aimSlingshot(player, item)
 	local left = g_input.MOUSE.LEFT
 	local center = armedPower.center
-	if not center then
+	if not center or buttonMode and g_input.touchMode() and g_input.mousePressed(left) then
 		local x, z, y = groundUnderPointer(player, item)
 		if not x then return end
 		center = g_vec3.new(x, y, z)
 		if g_input.mousePressed(left) then armedPower.center = center end
 	end
 	local angle = 0
-	if armedPower.center then
+	local place
+	if buttonMode and g_input.touchMode() and armedPower.center then
+		place, angle = aimBar(tr("Place"), armedPower.angle or 0)
+		angle = angle % math.pi
+		armedPower.angle = angle
+	elseif armedPower.center then
 		local _, point = pointerOnPlane(center.y)
 		if point and g_vec3.distance(point, center) > 0.1 then
 			angle = math.atan(point.z - center.z, point.x - center.x) % math.pi
@@ -692,7 +722,7 @@ local function aimSlingshot(player, item)
 		g_hud.worldLine(a + edge, b - edge)
 		g_hud.worldLine(a - edge, b + edge)
 	end
-	if armedPower.center and g_input.mouseReleased(left) then
+	if armedPower.center and (place or not (buttonMode and g_input.touchMode()) and g_input.mouseReleased(left)) then
 		armedPower.center = nil
 		if y then
 			requestPower(player, armedPower.item, center.x, center.z, 0, angle)
@@ -752,6 +782,27 @@ local function aim(player, position, ready, dt)
 		return nil, 0
 	end
 	local start = g_input.mousePressed(buttons.LEFT)
+	if buttonMode and g_input.touchMode() then
+		if not drag or not drag.angle then
+			local delta = activeHole.cup - position
+			drag = { angle = math.atan(delta.z, delta.x), power = 10, phase = 0 }
+		end
+		if start then
+			local _, point = pointerOnPlane(position.y)
+			if point then drag.angle = math.atan(point.z - position.z, point.x - position.x) end
+		end
+		local hit
+		hit, drag.angle, drag.power = aimBar(tr("Putt"), drag.angle, drag.power)
+		drag.phase = (drag.phase + (player.wildAim and 17 or 4) * dt) % aimCycle
+		local direction = g_vec3.new(math.cos(drag.angle), 0, math.sin(drag.angle))
+		if hit then
+			requestShot(player, direction, drag.power / 20, drag.phase)
+			drag = nil
+			return nil, 0
+		end
+		return direction, drag.power / 20
+	end
+	if drag and drag.angle then drag = nil end
 	if not start and not drag then return nil, 0 end
 	local screen, world = pointerOnPlane(position.y)
 	if not screen then
@@ -1173,7 +1224,7 @@ local function drawRoundMenu(player, width, height)
 	local mode = simultaneous and tr("Simultaneous") or networkMode == "offline" and tr("Hot seat") or tr("Online turns")
 	g_ui.text(mode)
 	if activeHole.hint then g_ui.text(activeHole.hint) end
-	g_ui.text(string.format(tr("%s   Drag back and release."), player.club.name))
+	g_ui.text(buttonMode and tr("Tap to aim. Set power with + or -.") or string.format(tr("%s   Drag back and release."), player.club.name))
 	g_ui.separator()
 	g_ui.text(tr("PLAYERS / STROKES"), 16)
 	local buttonWidth = math.max(0, panelWidth - 44)
@@ -1240,7 +1291,7 @@ local function drawHud(status, player, direction, power, width, height, canAct)
 	if armedPower and armedPower.target == "direction" then
 		status = tr("Aim wind. Uses your stroke.")
 	elseif armedPower and armedPower.item == powers.itemIds.slingshot then
-		status = tr("Drag to rotate. Release to place.")
+		status = buttonMode and g_input.touchMode() and tr("Tap a spot, then rotate and place.") or tr("Drag to rotate. Release to place.")
 	elseif armedPower and armedPower.target == "ground" then
 		status = tr("Click a spot on the green.")
 	elseif drag then
@@ -1273,7 +1324,7 @@ local function drawHud(status, player, direction, power, width, height, canAct)
 		drawClubs(player, 8, top, side)
 		drawDebuffs(player, right, top)
 		drawInventory(player, canAct, right, top, side)
-		if direction then drawAim(player, direction, power) end
+		if direction and drag then drawAim(player, direction, power) end
 	end
 	g_ui.popStyleVar()
 	g_ui.popStyleVar()
@@ -1858,15 +1909,31 @@ local function drawHighscores(width, height)
 	endPanel()
 end
 
+local function controls(width)
+	local function option(id, label, enabled)
+		if enabled == buttonMode then g_ui.pushStyleColor("Button", 0.02, 0.44, 0.42, 1) end
+		local hit = g_ui.button(id, label, (width - 10) / 2, 34)
+		if enabled == buttonMode then g_ui.popStyleColor() end
+		if hit then
+			buttonMode, drag, armedPower = enabled, nil, nil
+			g_scenegraph.setSetting("touch_controls", id)
+		end
+	end
+	option("gestures", tr("Gestures"), false)
+	g_ui.sameLine()
+	option("buttons", tr("Buttons"), true)
+end
+
 local function drawMainMenu(width, height)
 	local side = width >= 600 and width > height
 	local panelWidth = math.min(side and 264 or 320, math.max(1, width - 24))
-	local panelHeight = math.min(240, height)
+	local panelHeight = math.min(284, height)
 	local buttonWidth = math.max(1, panelWidth - 38)
 	local left = side and 18 or (width - panelWidth) / 2
 	local top = side and (height - panelHeight) / 2 or math.max(0, height - panelHeight - 18)
 	beginPanel("CLOVER / MINIGOLF", left, top, panelWidth, panelHeight, 22, nil, 0.58)
 	g_ui.pushStyleColor("Button", 0.07, 0.29, 0.28, 0.85)
+	controls(buttonWidth)
 	if g_ui.button("golf-quick-round", tr("Quick round"), buttonWidth, 38) then
 		menu = "quick"
 	elseif g_ui.button("golf-multiplayer", tr("Multiplayer"), buttonWidth, 38) then
@@ -1882,10 +1949,11 @@ end
 
 local function drawPauseMenu(width, height)
 	local panelWidth = math.min(320, width)
-	local panelHeight = math.min(332, height)
+	local panelHeight = math.min(376, height)
 	local buttonWidth = math.max(1, panelWidth - 38)
 	beginPanel(networkMode == "offline" and tr("PAUSED") or tr("ROUND MENU"),
 		(width - panelWidth) / 2, (height - panelHeight) / 2, panelWidth, panelHeight, 22)
+	controls(buttonWidth)
 	if g_ui.button("golf-resume-play", tr("Resume game"), buttonWidth, 38) then
 		paused = false
 	end

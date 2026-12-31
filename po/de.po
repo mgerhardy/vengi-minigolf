@@ -506,3 +506,21 @@ msgstr "Sand bedeckt das Grün und bremst\nalle Bälle. Ersetzt Eis."
 
 msgid "HOLES"
 msgstr "BAHNEN"
+
+msgid "Gestures"
+msgstr "Gesten"
+
+msgid "Buttons"
+msgstr "Tasten"
+
+msgid "Place"
+msgstr "Setzen"
+
+msgid "Putt"
+msgstr "Schlagen"
+
+msgid "Tap to aim. Set power with + or -."
+msgstr "Ziel antippen. Stärke mit + oder -."
+
+msgid "Tap a spot, then rotate and place."
+msgstr "Antippen, drehen und setzen."
