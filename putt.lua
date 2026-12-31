@@ -28,6 +28,7 @@ local hazards
 local powers, bumperModels, armedPower, tokens
 local networkMode, localPlayer, peers, sessionNotice
 local menu, paused, maxPlayers = "main", false, 4
+local options = false
 local offlinePlayerCount, offlineRound, offlineSimultaneous
 local holeSerial, snapshotTime = 0, 0
 local scoredSerial
@@ -384,7 +385,7 @@ end
 
 local function returnToMainMenu()
 	g_ui.closeNetwork()
-	menu, sessionNotice = "main", nil
+	menu, sessionNotice, options = "main", nil, false
 	returnToLobby()
 end
 
@@ -1219,8 +1220,6 @@ local function drawRoundMenu(player, width, height)
 	if g_ui.button("golf-pause", networkMode == "offline" and tr("Pause") or tr("Round menu"), 112, 38) then
 		paused, menuOpen = true, false
 	end
-	g_ui.sameLine()
-	showTrajectory = g_ui.checkbox("golf-trajectory", tr("Trajectory"), showTrajectory)
 	local mode = simultaneous and tr("Simultaneous") or networkMode == "offline" and tr("Hot seat") or tr("Online turns")
 	g_ui.text(mode)
 	if activeHole.hint then g_ui.text(activeHole.hint) end
@@ -1933,13 +1932,14 @@ local function drawMainMenu(width, height)
 	local top = side and (height - panelHeight) / 2 or math.max(0, height - panelHeight - 18)
 	beginPanel("CLOVER / MINIGOLF", left, top, panelWidth, panelHeight, 22, nil, 0.58)
 	g_ui.pushStyleColor("Button", 0.07, 0.29, 0.28, 0.85)
-	controls(buttonWidth)
 	if g_ui.button("golf-quick-round", tr("Quick round"), buttonWidth, 38) then
 		menu = "quick"
 	elseif g_ui.button("golf-multiplayer", tr("Multiplayer"), buttonWidth, 38) then
 		menu = "multiplayer"
 	elseif g_ui.button("golf-highscores", tr("Highscores"), buttonWidth, 38) then
 		menu = "highscores"
+	elseif g_ui.button("golf-options", tr("Options"), buttonWidth, 38) then
+		options = true
 	elseif g_ui.button("golf-quit", tr("Quit"), buttonWidth, 38) then
 		g_ui.leaveGame()
 	end
@@ -1947,16 +1947,13 @@ local function drawMainMenu(width, height)
 	endPanel()
 end
 
-local function drawPauseMenu(width, height)
+local function drawOptions(width, height)
 	local panelWidth = math.min(320, width)
-	local panelHeight = math.min(376, height)
+	local panelHeight = math.min(326, height)
 	local buttonWidth = math.max(1, panelWidth - 38)
-	beginPanel(networkMode == "offline" and tr("PAUSED") or tr("ROUND MENU"),
-		(width - panelWidth) / 2, (height - panelHeight) / 2, panelWidth, panelHeight, 22)
+	beginPanel(tr("Options"), (width - panelWidth) / 2, (height - panelHeight) / 2, panelWidth, panelHeight, 22)
 	controls(buttonWidth)
-	if g_ui.button("golf-resume-play", tr("Resume game"), buttonWidth, 38) then
-		paused = false
-	end
+	showTrajectory = g_ui.checkbox("golf-trajectory", tr("Trajectory"), showTrajectory)
 	if g_var and g_var.exists and g_var.exists("cl_quality") then
 		local mode = g_var.str("cl_quality")
 		local title = ({auto=tr("Auto"), high=tr("High"), medium=tr("Medium"), low=tr("Low")})[mode]
@@ -1978,15 +1975,26 @@ local function drawPauseMenu(width, height)
 			if quality ~= 4 then g_var.setInt("cl_shadowcascades", quality + 1) end
 		end
 	end
+	if g_ui.button("golf-back", tr("Back"), buttonWidth, 38) then options = false end
+	endPanel()
+end
+
+local function drawPauseMenu(width, height)
+	local panelWidth = math.min(320, width)
+	local panelHeight = math.min(244, height)
+	local buttonWidth = math.max(1, panelWidth - 38)
+	beginPanel(networkMode == "offline" and tr("PAUSED") or tr("ROUND MENU"),
+		(width - panelWidth) / 2, (height - panelHeight) / 2, panelWidth, panelHeight, 22)
+	if g_ui.button("golf-resume-play", tr("Resume game"), buttonWidth, 38) then
+		paused = false
+	end
+	if g_ui.button("golf-options", tr("Options"), buttonWidth, 38) then options = true end
 	if g_ui.button("golf-end-round", tr("End round"), buttonWidth, 38) then
 		returnToMainMenu()
 	elseif g_ui.button("golf-quit-round", tr("Quit"), buttonWidth, 38) then
 		g_ui.leaveGame()
 	end
 	endPanel()
-	if paused and networkMode == "offline" then
-		g_ui.pauseSimulation()
-	end
 end
 
 function tick(dt)
@@ -2017,11 +2025,16 @@ function tick(dt)
 	local escape = pressed(g_input.KEY.ESCAPE)
 	local size = g_ui.size()
 	local width, height = math.max(1, size.x), math.max(1, size.y)
+	if options and escape then
+		options, escape = false, false
+	end
 	if phase == "lobby" then
 		if escape and menu ~= "main" then
 			returnToMainMenu()
 		end
-		if menu == "main" then
+		if options then
+			drawOptions(width, height)
+		elseif menu == "main" then
 			drawMainMenu(width, height)
 		elseif menu == "highscores" then
 			drawHighscores(width, height)
@@ -2052,7 +2065,8 @@ function tick(dt)
 		paused, drag, armedPower = not paused, nil, nil
 	end
 	if paused then
-		drawPauseMenu(width, height)
+		if options then drawOptions(width, height) else drawPauseMenu(width, height) end
+		if paused and networkMode == "offline" then g_ui.pauseSimulation() end
 		return
 	end
 	if phase == "scorecard" then

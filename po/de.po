@@ -524,3 +524,6 @@ msgstr "Ziel antippen. Stärke mit + oder -."
 
 msgid "Tap a spot, then rotate and place."
 msgstr "Antippen, drehen und setzen."
+
+msgid "Options"
+msgstr "Optionen"
