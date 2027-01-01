@@ -31,7 +31,7 @@ local menu, paused, maxPlayers = "main", false, 4
 local options = false
 local offlinePlayerCount, offlineRound, offlineSimultaneous
 local holeSerial, snapshotTime = 0, 0
-local scoredSerial
+local scoredSerial, snapshotPhase
 local snapshotInterval = 1 / 20
 local nextBallSound = 0
 local networkPhases = { "lobby", "playing", "scorecard", "transfer" }
@@ -1586,7 +1586,9 @@ local function sendSnapshot(peer, slot)
 			values[#values + 1] = string.format("%.4f %.4f %.4f", storm.x, storm.y, storm.z)
 		end
 	end
-	g_net.send(peer, table.concat(values, " "))
+	-- Omit the decimal suffix on whole coordinates without rounding moving balls.
+	local message = table.concat(values, " "):gsub("%.0+%f[%s%z]", "")
+	g_net.send(peer, message)
 end
 
 local function integer(value, low, high)
@@ -1862,11 +1864,12 @@ local function updateNetwork(dt)
 	end
 	if networkMode == "host" then
 		snapshotTime = snapshotTime - dt
-		if snapshotTime <= 0 then
+		if snapshotTime <= 0 or phase ~= snapshotPhase then
 			for i, peer in ipairs(peers) do
 				sendSnapshot(peer, i + 1)
 			end
-			snapshotTime = snapshotInterval
+			snapshotPhase = phase
+			snapshotTime = (phase == "lobby" or phase == "scorecard") and 0.5 or snapshotInterval
 		end
 	end
 end
